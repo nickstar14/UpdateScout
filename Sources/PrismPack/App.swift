@@ -34,6 +34,7 @@ struct Main {
             var digest: [AdoptionCandidate] = []
             Store.mutate { s in
                 fresh = UpdateController.merge(items: items, errors: errors, leftovers: kexts, into: &s)
+                s.lastBackgroundCheck = Date()
                 if let scan { digest = Adoption.merge(scan, into: &s) }
             }
             // Before notifying, so what updated automatically isn't announced.

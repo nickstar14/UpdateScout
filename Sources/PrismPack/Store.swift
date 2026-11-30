@@ -6,6 +6,8 @@ import QuartzCore
 struct Store {
     struct State: Codable, Equatable {
         var lastCheck: Date?
+        /// When the headless background check last finished (the app's own checks don't set it).
+        var lastBackgroundCheck: Date?
         var items: [UpdateItem] = []
         /// Item ids the user dismissed ("ignore this version").
         var dismissed: Set<String> = []
@@ -56,6 +58,7 @@ struct Store {
                 ((try? c.decodeIfPresent(T.self, forKey: key)) ?? nil) ?? fallback
             }
             lastCheck = field(.lastCheck, nil as Date?)
+            lastBackgroundCheck = field(.lastBackgroundCheck, nil as Date?)
             items = field(.items, [])
             dismissed = field(.dismissed, [])
             notified = field(.notified, [])

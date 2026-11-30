@@ -337,6 +337,9 @@ struct SettingsView: View {
                         catch { agentError = error.localizedDescription }
                     }
                 }
+                if agentInstalled {
+                    BackgroundCheckStatusRow(intervalMinutes: intervalMinutes, agentError: $agentError)
+                }
                 if !agentInstalled && agentStalled {
                     Text("The background check is set up but isn't running. Turn it on again to restart it.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -411,6 +414,44 @@ struct SettingsView: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(Theme.card)
         )
+    }
+}
+
+/// When the background check last ran, and a Repair button if it has stopped.
+private struct BackgroundCheckStatusRow: View {
+    let intervalMinutes: Int
+    @Binding var agentError: String?
+    @State private var last = Store.load().lastBackgroundCheck
+    @State private var repairing = false
+
+    private var stale: Bool { LaunchAgentHealth.isStale(last: last, intervalMinutes: intervalMinutes) }
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 1) {
+                if stale {
+                    Label("The background check seems to have stopped", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(Color.orange.readable)
+                }
+                Text(last.map { "Last background check: \($0.formatted(.relative(presentation: .named)))" }
+                     ?? "No background check has run yet.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if stale {
+                Button(repairing ? "Repairing…" : "Repair") {
+                    repairing = true
+                    Task {
+                        do { agentError = nil; try await LaunchAgent.install(intervalMinutes: intervalMinutes) }
+                        catch { agentError = error.localizedDescription }
+                        repairing = false
+                        last = Store.load().lastBackgroundCheck
+                    }
+                }
+                .glass().disabled(repairing)
+            }
+        }
+        .onAppear { last = Store.load().lastBackgroundCheck }
     }
 }
 

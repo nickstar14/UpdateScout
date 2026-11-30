@@ -206,7 +206,7 @@ final class UpdateController: ObservableObject {
     nonisolated static func runDetection(sources: [any UpdateSource]) async -> ([UpdateItem], [String: String]) {
         await withTaskGroup(of: (String, Swift.Result<[UpdateItem], Error>).self) { group in
             for source in sources {
-                group.addTask { (source.id, await Swift.Result { try await source.detect() }) }
+                group.addTask { (source.id, await DetectionTimeout.detect(source)) }
             }
             var items: [UpdateItem] = []
             var errors: [String: String] = [:]
@@ -256,7 +256,7 @@ final class UpdateController: ObservableObject {
     }
 
     nonisolated static func sourceName(_ id: String) -> String {
-        source(for: id)?.displayName ?? id
+        id == "prismpack" ? AppIdentity.name : (source(for: id)?.displayName ?? id)
     }
 
     /// The source that installs an item: one of the update sources, or
@@ -644,7 +644,21 @@ final class UpdateController: ObservableObject {
         return installed.first { $0.sourceID == item.sectionID && $0.name.caseInsensitiveCompare(item.name) == .orderedSame }
     }
 
+    /// Queue one update. If the app is open, asks first (it has to quit).
     func update(_ item: UpdateItem) {
+        queueConfirmed([item])
+    }
+
+    /// Asks about each open app in `items`, one at a time. Quit and Update
+    /// queues that app, Skip leaves only that app out; everything else in the
+    /// batch is queued. A skipped update stays listed.
+    private func queueConfirmed(_ items: [UpdateItem]) {
+        let split = OpenAppGate.split(items, isOpen: AutoUpdate.isOpen)
+        let agreed = split.open.filter { OpenAppGate.ask($0) }
+        (split.rest + agreed).forEach(enqueue)
+    }
+
+    private func enqueue(_ item: UpdateItem) {
         if !item.scriptedInstall {
             if let url = item.url.flatMap(URL.init(string:)) { NSWorkspace.shared.open(url) }
             return
@@ -1012,7 +1026,7 @@ final class UpdateController: ObservableObject {
         let majors = items.filter(\.isMajorUpgrade)
         let others = items.filter { !$0.isMajorUpgrade }
         if majors.isEmpty {
-            others.forEach(update)
+            queueConfirmed(others)
         } else {
             review = ReviewRequest(majors: majors, others: others)
         }
@@ -1023,7 +1037,7 @@ final class UpdateController: ObservableObject {
     func finishReview(including majors: [UpdateItem]) {
         guard let request = review else { return }
         review = nil
-        (request.others + majors).forEach(update)
+        queueConfirmed(request.others + majors)
     }
 
     func dismiss(_ item: UpdateItem) {
@@ -1214,6 +1228,7 @@ final class UpdateController: ObservableObject {
         }
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { await LaunchAgent.repairIfStalled() }
             MainActor.assumeIsolated { self?.scheduleReload() }
         }
         NotificationCenter.default.addObserver(

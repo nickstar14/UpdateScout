@@ -33,6 +33,17 @@ final class SelfUpdaterDelegate: NSObject, SPUUpdaterDelegate {
         AppDelegate.skipQuitPrompt = true
     }
 
+    /// A real install failure goes in Activity; "no update found" is not one.
+    func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
+        let ns = error as NSError
+        guard ns.domain == SUSparkleErrorDomain, ns.code != Int(SUError.noUpdateError.rawValue),
+              ns.code != Int(SUError.installationCanceledError.rawValue) else { return }
+        Store.mutate {
+            $0.log(ActivityEntry(kind: .failed, title: "\(AppIdentity.name) could not update itself",
+                                 detail: error.localizedDescription, sourceID: "prismpack", how: "From PrismPack's updater"))
+        }
+    }
+
     static func channels(forVersion version: String) -> Set<String> {
         VersionParts(version).track > 0 ? ["beta"] : []
     }
