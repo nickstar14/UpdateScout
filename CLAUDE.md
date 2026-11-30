@@ -11,6 +11,8 @@ build order and links to every other 2.0 doc.
 [docs/1.8.0-plan.md](docs/1.8.0-plan.md) records what 1.8.0 changed.
 Phase 9 (leftover cleanup) has its own record in
 [docs/phase9-leftovers-plan.md](docs/phase9-leftovers-plan.md).
+Beta 3 is published ([docs/beta3-record.md](docs/beta3-record.md)); beta 4 is
+held ([docs/beta4-plan.md](docs/beta4-plan.md)).
 
 ## Rules for working here
 
@@ -111,10 +113,20 @@ Phase 9 (leftover cleanup) has its own record in
     appcast item is tagged beta (only running betas see it), the GitHub release is
     a Pre-release, and the zip holds `PrismPack.app`. 2.0.0-beta.1 was released
     this way on 3 Nov 2026 (`docs/step13-final-review-plan.md`).
+  - **It only runs from `main`** (it refuses other branches): fast-forward `main`
+    to the release branch first (`git merge --ff-only`), after Nick's OK.
   - Afterwards, check that the appcast on `raw.githubusercontent.com` lists the
     new version and that the zip downloads.
 
 ## Things that bite
+
+- **Homebrew can call an app outdated at the same version** (a self-updating cask
+  whose version ends in a hash). `BrewQuirks` (HomebrewSource.swift) skips any
+  Homebrew item whose installed and latest strings are identical and logs it
+  once in Activity. Don't remove it, and don't filter other sources the same
+  way (see docs/beta3-record.md).
+- **A test copy can't be screenshotted** by the screen tools (not found, window
+  capture blocked): Nick looks at it himself.
 
 - **Two processes write `state.json`:** the app and the headless
   `--background-check` agent. Always go through `Store.mutate`, which locks,
