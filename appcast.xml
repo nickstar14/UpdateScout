@@ -6,6 +6,26 @@
         <description>PrismPack release feed</description>
         <language>en</language>
         <item>
+            <title>Version 2.0.0-beta.4</title>
+            <pubDate>Mon, 30 Nov 2026 14:54:45 -0500</pubDate>
+            <description><![CDATA[<p><b>PrismPack 2.0.0 beta 4.</b> Background checks that survive updates, and a question before an open app is quit.</p>
+<ul>
+<li><b>Background checks no longer stop after an update.</b> After PrismPack updated itself, macOS could refuse to start the background check, so nothing was checked until you opened the app (no error was shown). PrismPack now notices this when it opens and when your Mac wakes, registers the background check again, and notes it once in Activity ("Background checks repaired"). Settings shows when the last background check ran, and offers a <b>Repair</b> button if it seems to have stopped.</li>
+<li><b>A stuck source can't block a check.</b> Each source now has two minutes to answer. A source that hangs is reported as an error for that source, and the others finish.</li>
+<li><b>Asks before quitting an open app.</b> If an update needs an app that is open, PrismPack asks first: <b>Quit and Update</b> or <b>Skip</b>. It asks once for each open app, so skipping one leaves the others going. A skipped update stays in the list. Apps that aren't open update as before, and automatic updates still skip open apps.</li>
+<li><b>PrismPack's own updates in Activity.</b> When PrismPack updates, the new version adds an entry (for example "PrismPack 2.0.0-beta.4 to 2.0.0-beta.5") saying whether its own updater or something else replaced it. A failed self-update is logged too. This starts with the update from beta 4, so beta 3 to beta 4 won't appear.</li>
+</ul>
+<p>This is a beta. Full details are on the GitHub release page.</p>]]></description>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/nickstar14/UpdateScout/releases/download/v2.0.0-beta.4/PrismPack-2.0.0-beta.4.zip"
+                sparkle:version="29"
+                sparkle:shortVersionString="2.0.0-beta.4"
+                sparkle:edSignature="ORSn16IelGCvpkw4JievJv6jTNxVsTNgFpeUuP+tFEdVt43uRkxbhjgcXpfZ0Ukfy2SlHspmGvtc7bTDWxIIAA==" length="6222353"
+                type="application/octet-stream"/>
+        </item>
+        <item>
             <title>Version 2.0.0-beta.3</title>
             <pubDate>Thu, 26 Nov 2026 10:05:08 -0500</pubDate>
             <description><![CDATA[<p><b>PrismPack 2.0.0 beta 3.</b> Fixes and a better Activity page.</p>
